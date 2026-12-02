@@ -1,10 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-const int MIN = 101;
-const int MAX = 999;
-const int LEN = 2007;
-
 void product_of_3_max(int* arr, size_t len){
     int* top = (int*)malloc(sizeof(int) * 3);
     top[0] = 0;
@@ -26,14 +22,16 @@ void product_of_3_max(int* arr, size_t len){
             }
         }
     }
-    printf("result : %d %d %d\n", top[0], top[1], top[2]);
-    printf("asnwer : %d\n", top[0] * top[1] * top[2]);
+    printf("Problem 1 result : %d %d %d\n", top[0], top[1], top[2]);
+    printf("Problem 1 answer : %d\n", top[0] * top[1] * top[2]);
     free(top);
 }
 
 void product_of_3_min(int* arr, size_t len){
     int* top = (int*)malloc(sizeof(int) * 3);
-    arr[0] = 1000;
+    if(arr[0] == 0){
+        arr[0] = 1000;
+    }
     top[0] = 0;
     top[1] = 0;
     top[2] = 0;
@@ -56,12 +54,12 @@ void product_of_3_min(int* arr, size_t len){
             }
         }
     }
-    printf("result : %d %d %d\n", top[0], top[1], top[2]);
-    printf("answer : %d\n", top[0] * top[1] * top[2]);
+    printf("Problem 2 result : %d %d %d\n", top[0], top[1], top[2]);
+    printf("Problem 2 answer : %d\n", top[0] * top[1] * top[2]);
     free(top);
 }
 
-int* read_input(){
+void problem1(){
     FILE* fptr = fopen("input.txt", "r");
     int c;
     if(fptr == NULL){
@@ -73,7 +71,24 @@ int* read_input(){
         ++res[c];
     }
     fclose(fptr);
-    return res;
+    product_of_3_max(res, 1000);
+    free(res);
+}
+
+void problem2(){
+    FILE* fptr = fopen("input.txt", "r");
+    int c;
+    if(fptr == NULL){
+        fprintf(stderr, "Error : Unable to access file\n");
+        exit(EXIT_FAILURE);
+    }
+    int* res = (int*)calloc(1000, sizeof(int));
+    while(fscanf(fptr, "%d\n", &c) == 1){
+        ++res[c];
+    }
+    fclose(fptr);
+    product_of_3_min(res, 1000);
+    free(res);
 }
 
 /*Brute force algorithm : 
@@ -99,9 +114,7 @@ Total :
 */
 
 int main(void){
-    read_input();
-    int* tab = read_input();
-    product_of_3_min(tab, 1000);
-    free(tab);
+    problem1();
+    problem2();
     return 0;
 }

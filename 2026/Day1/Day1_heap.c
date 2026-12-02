@@ -141,6 +141,40 @@ void heap_add(Heap* heap, int id){
     }
 }
 
+void problem1(){
+    FILE* fptr = fopen("input.txt", "r");
+    Heap* heap = heap_initialization(1000, MAX);
+    int num;
+    if(fptr == NULL){
+        fprintf(stderr, "Error : Unable to access file\n");
+        exit(EXIT_FAILURE);
+    }
+    while(fscanf(fptr, "%d\n", &num) == 1){
+        heap_add(heap, num);
+    }
+    fclose(fptr);
+    int* res = heap_top(heap);
+    printf("problem 1 result  : %d %d %d\n", res[0], res[1], res[2]);
+    printf("problem 1 answer : %d\n", res[0] * res[1] * res[2]);
+}
+
+void problem2(){
+    FILE* fptr = fopen("input.txt", "r");
+    Heap* heap = heap_initialization(1000, MIN);
+    int num;
+    if(fptr == NULL){
+        fprintf(stderr, "Error : Unable to access file\n");
+        exit(EXIT_FAILURE);
+    }
+    while(fscanf(fptr, "%d\n", &num) == 1){
+        heap_add(heap, num);
+    }
+    fclose(fptr);
+    int* res = heap_top(heap);
+    printf("problem 2 result : %d %d %d\n", res[0], res[1], res[2]);
+    printf("problem 2 answer : %d\n", res[0] * res[1] * res[2]);
+}
+
 /*Min/Max heap algorithm : 
 n = how many numbers in the input file
 *heap_initialization* : 
@@ -172,22 +206,9 @@ Total :
     (Rough calculation didn't compute average case for both algorithm)
 */
 
-
 int main(void){
-    FILE* fptr = fopen("input.txt", "r");
-    Heap* heap = heap_initialization(1000, MIN);
-    int num;
-    if(fptr == NULL){
-        fprintf(stderr, "Error : Unable to access file\n");
-        exit(EXIT_FAILURE);
-    }
-    while(fscanf(fptr, "%d\n", &num) == 1){
-        heap_add(heap, num);
-    }
-    fclose(fptr);
-    int* res = heap_top(heap);
-    printf("result : %d %d %d\n", res[0], res[1], res[2]);
-    printf("answer : %d\n", res[0] * res[1] * res[2]);
+    problem1();
+    problem2();
     return 0;
 }
 

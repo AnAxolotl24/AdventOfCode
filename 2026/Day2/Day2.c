@@ -72,6 +72,7 @@ void problem1(){
         distance += acc;
         acc = hashtable_get(hash, c);
     }
+    fclose(fptr);
     hashtable_free(hash);
     printf("Problem 1 answer : %lld\n", distance);
 }
@@ -103,6 +104,7 @@ void problem2(){
     while(fscanf(fptr, "%c", &c) == 1){
         hashtable_incr(occ, c);
     }
+    fclose(fptr);
     hashtable_incr(occ, 'r');
     size_t distance = 0;
     for(int i = 0; i < 6; ++i){
