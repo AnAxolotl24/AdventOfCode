@@ -176,13 +176,13 @@ Total :
 int main(void){
     FILE* fptr = fopen("input.txt", "r");
     Heap* heap = heap_initialization(1000, MIN);
-    int c;
+    int num;
     if(fptr == NULL){
         fprintf(stderr, "Error : Unable to access file\n");
         exit(EXIT_FAILURE);
     }
-    while(fscanf(fptr, "%d\n", &c) == 1){
-        heap_add(heap, c);
+    while(fscanf(fptr, "%d\n", &num) == 1){
+        heap_add(heap, num);
     }
     fclose(fptr);
     int* res = heap_top(heap);
