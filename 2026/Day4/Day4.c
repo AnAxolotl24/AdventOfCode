@@ -39,7 +39,6 @@ unsigned int solve(char* line, char* window, HashTable* occ){
     while(true){
         for(i = 0; i < size; ++i){
             if(line[index + i] == '\0'){
-                display_string(window);
                 return size;
             }
             if(window[i] == 'X' || index == 0){
@@ -88,7 +87,7 @@ void problem1(char* fname){
         }
         ++index;
     }
-    printf("Answer : %d\n", acc);
+    printf("Problem 1 answer : %d\n", acc);
 
 
 
@@ -106,29 +105,24 @@ void problem2(char* fname){
         exit(EXIT_SUCCESS);
     }
     char* c = string_initialize(1);
-    char* line = string_initialize(10);
-    char* window = string_initialize(10);
+    char* line = string_initialize(24000);
+    char* window = string_initialize(24000);
     int index = 0;
     int acc = 0;
     count_letters(occ);
     while(fscanf(fptr, "%c", c) == 1){
-        printf("%c", c[0]);
-        if(c[0] == '\n'){
-            line[index] = '\0';
-            index = -1;
-            acc += solve(line, window, occ);
-            clear_occ(occ);
-        }else if(c[0] == '?'){
-            line[index] = 'X';
-        }else{
-            line[index] = c[0];
-            hashtable_incr(occ, c);
+        if(c[0] != '\n'){
+            if(c[0] == '?'){
+                line[index] = 'X';
+            }else{
+                line[index] = c[0];
+                hashtable_incr(occ, c);
+            }
+            ++index;
         }
-        ++index;
     }
-    printf("Answer : %d\n", acc);
-
-
+    acc = solve(line, window, occ);
+    printf("Problem 1 answer : %d\n", acc);
 
     free(line);
     free(window);
@@ -136,6 +130,7 @@ void problem2(char* fname){
 }
 
 int main(void){
-    problem1("input.txt");
+    problem1(("input.txt"));
+    problem2("input.txt");
     return 0;
 }
