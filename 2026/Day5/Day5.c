@@ -133,7 +133,7 @@ int multiply(int x, int a){
 }
 
 int divide(int x, int a){
-    return x/a;
+    return (x/a);
 }
 
 int replace(int x, int a, int b){
@@ -146,6 +146,7 @@ int replace(int x, int a, int b){
     while(x != 0){
         digits[index] = x - ((int)(x/factor))*factor;
         x /= 10;
+        ++index;
     }
     int res = 0;
     factor = 1;
@@ -181,7 +182,7 @@ int pattern_matching(Command com, int x){
         case Mult:
             return multiply(x, com.a);
         case Div:
-            return replace(x, com.a, com.b);
+            return divide(x, com.a);
         case Replace:
             return replace(x, com.a, com.b);
         case Oct:
@@ -208,7 +209,6 @@ void problem1(Command* commands){
             for(int k = 0; k < 9; ++k){
                 x = pattern_matching(commands[k], x_j);
                 occ[x] = 1;
-                //printf("x=%d\n", x);
             }
         }
     }
@@ -224,8 +224,16 @@ void problem1(Command* commands){
 int main(void){
     Command* test = read_input("input.txt");
     display_command_array(test, LEN);
-    //problem1(test);
-    printf("Base=%d, transform=%d\n", 1, pattern_matching(test[5], 1));
+    problem1(test);
+    /*
+    printf("Test append : %d\n",pattern_matching(test[0], 0));
+    printf("Test multiply : %d\n", pattern_matching(test[1], 3));
+    printf("Test divide : %d\n", pattern_matching(test[3], 8));
+    printf("Test replace : %d\n", pattern_matching(test[2], 6141));
+    printf("Test octal : %d\n", pattern_matching(test[4], 421));
+    printf("Test backspace : %d\n", pattern_matching(test[8], 635));
+    printf("Test empty : %d\n", pattern_matching(test[9], 32));
+    */
     free_command_arr(test);
     return 0;
 }
