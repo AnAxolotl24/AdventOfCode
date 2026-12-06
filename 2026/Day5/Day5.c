@@ -1,16 +1,231 @@
 #include "HashTable.h"
 
-void read_intput(char* fname){
+typedef enum Operation{
+    Append,
+    Mult,
+    Div,
+    Replace,
+    Oct,
+    Bksp,
+    Empty,
+} Operation;
+
+typedef struct Command{
+    Operation op;
+    int a;
+    int b;
+} Command;
+
+const size_t LEN = 10;
+
+Command* initialize_command_array(size_t len){
+    Command* arr = (Command*)malloc(sizeof(*arr) * len);
+    if(arr == NULL){
+        fprintf(stderr, "Error : couldn't initialize command array, memory allocation failed\n");
+        exit(EXIT_FAILURE);
+    }
+    for(size_t i = 0; i < len; ++i){
+        Command tmp = {Empty, -1, -1};
+        arr[i] = tmp;
+    }
+    return arr;
+}
+
+void free_command_arr(Command* arr){
+    free(arr);
+}
+
+void display_command(Command com){
+    printf("(");
+    switch(com.op){
+        case Append:
+            printf("Append,");
+            break;
+        case Mult:
+            printf("Mult, ");
+            break;
+        case Div:
+            printf("Div, ");
+            break;
+        case Replace:
+            printf("Replace, ");
+            break;
+        case Oct:
+            printf("Octal, ");
+            break;
+        case Bksp:
+            printf("Backspace, ");
+            break;
+        default:
+            printf("Empty, ");
+            break;
+    }
+    printf("%d, %d)", com.a, com.b);
+}
+
+void display_command_array(Command* arr, size_t len){
+    printf("[");
+    for(size_t i = 0; i < len - 1; ++i){
+        display_command(arr[i]);
+        printf(", ");
+    }
+    display_command(arr[len-1]);
+    printf("]\n");
+}
+
+Command* read_input(char* fname){
     FILE* fptr = fopen(fname, "r");
     if(fptr == NULL){
         fprintf(stderr, "Error, couldn't read input");
         exit(EXIT_SUCCESS);
     }
-
+    Command* commands = initialize_command_array(LEN);
+    char c = 0;
+    int a = -1;
+    int b = -1;
+    int index = 0;
+    Operation op = Empty;
+    while(fscanf(fptr, "%c", &c) == 1){
+        if(c != '\n'){
+            if(c == '['){
+                op = Empty;
+                a = -1;
+                b = -1;
+            }else if(c== ']'){
+                if(op == Empty){
+                    Command tmp = {Append, a, b};
+                    commands[index] = tmp;;
+                    ++index;
+                }else{
+                    Command tmp = {op, a, b};
+                    commands[index] = tmp;
+                    ++index;
+                }
+            }else if(c == '*'){
+                op = Mult;
+            }else if(c == '/'){
+                op = Div;
+            }else if(c == '>'){
+                op = Replace;
+            }else if(c == 't'){
+                op = Oct;
+            }else if(c == 'p'){
+                op = Bksp;
+            }else if(c >= '0' && c <= '9'){
+                if(a == -1){
+                    a = c - '0';
+                }else{
+                    b = c - '0';
+                }
+            }
+        }
+    }
     fclose(fptr);
+    return commands;
+}
+
+int addend(int x, int n){
+    return x*10 + n;
+}
+
+int multiply(int x, int a){
+    return x*a;
+}
+
+int divide(int x, int a){
+    return x/a;
+}
+
+int replace(int x, int a, int b){
+    if(x == a){
+        return b;
+    }
+    int digits[10] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+    int index = 0;
+    int factor = 10;
+    while(x != 0){
+        digits[index] = x - ((int)(x/factor))*factor;
+        x /= 10;
+    }
+    int res = 0;
+    factor = 1;
+    for(int i = 0; i < index; ++i){
+        if(digits[i] == a){
+            digits[i] = b;
+        }
+        res += digits[i] * factor;
+        factor *= 10;
+    }
+    return res;
+}
+
+int octal(int x){
+    int res = 0;
+    int factor = 1;
+    while(x > 0){
+        res += (x%8 * factor);
+        x /= 8;
+        factor *= 10;
+    }
+    return res;
+}
+
+int backspace(int x){
+    return x/10;
+}
+
+int pattern_matching(Command com, int x){
+    switch(com.op){
+        case Append:
+            return addend(x, com.a);
+        case Mult:
+            return multiply(x, com.a);
+        case Div:
+            return replace(x, com.a, com.b);
+        case Replace:
+            return replace(x, com.a, com.b);
+        case Oct:
+            return octal(x);
+        case Bksp:
+            return backspace(x);
+        default:
+            return x;
+    }
+}
+
+void problem1(Command* commands){
+    int occ[10000];
+    for(int i = 0; i < 10000; ++i){
+        occ[i] = 0;
+    }
+    int x = 0, x_i = 0, x_j = 0;
+    for(int i = 0; i < 9; ++i){
+        x_i = pattern_matching(commands[i], 0);
+        occ[x_i] = 1;
+        for(int j = 0; j < 9; ++j){
+            x_j = pattern_matching(commands[j], x_i);
+            occ[x_j] = 1;
+            for(int k = 0; k < 9; ++k){
+                x = pattern_matching(commands[k], x_j);
+                occ[x] = 1;
+                //printf("x=%d\n", x);
+            }
+        }
+    }
+    int res = 0;
+    for(int n = 0; n < 1000; ++n){
+        if(occ[n]){
+            res += n;
+        }
+    }
+    printf("Problem 1 answer : %d\n", res);
 }
 
 int main(void){
-    printf("Hello world\n");
+    Command* test = read_input("input.txt");
+    display_command_array(test, LEN);
+    //problem1(test);
+    printf("Base=%d, transform=%d\n", 1, pattern_matching(test[5], 1));
+    free_command_arr(test);
     return 0;
 }
