@@ -1,4 +1,5 @@
-#include "HashTable.h"
+#include <stdio.h>
+#include <stdlib.h>
 
 typedef enum Operation{
     Append,
