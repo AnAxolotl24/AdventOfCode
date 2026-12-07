@@ -2,6 +2,6 @@
 #include <stdlib.h>
 
 int main(void){
-    printf("Hello day6\n");
+    printf("Hello day 7\n");
     return 0;
 }
