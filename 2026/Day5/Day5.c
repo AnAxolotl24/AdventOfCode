@@ -1,5 +1,4 @@
-#include <stdio.h>
-#include <stdlib.h>
+#include "Stack.h"
 
 typedef enum Operation{
     Append,
@@ -222,10 +221,35 @@ void problem1(Command* commands){
     printf("Problem 1 answer : %d\n", res);
 }
 
+void problem2(Command* commands){
+    int* done = (int*)calloc(10000, sizeof(int));
+    unsigned int res = 0;
+    Stack* stack = stack_initialize();
+    stack_push(stack, 0);
+    while(!stack_is_empty(stack)){
+        int tmp = stack_head(stack);
+        stack_pop(stack);
+        if(!done[tmp]){
+            done[tmp] = 1;
+            res += tmp;
+            for(int i = 0; i < 9; ++i){
+                int add = pattern_matching(commands[i], tmp);
+                if(add < 10000){
+                    stack_push(stack, add);
+                }
+            }
+        }
+    }
+    printf("Problem 2 answer : %u\n", res);
+    free(done);
+    stack_free(stack);
+}
+
 int main(void){
     Command* test = read_input("input.txt");
     display_command_array(test, LEN);
     problem1(test);
+    problem2(test);
     /*
     printf("Test append : %d\n",pattern_matching(test[0], 0));
     printf("Test multiply : %d\n", pattern_matching(test[1], 3));
