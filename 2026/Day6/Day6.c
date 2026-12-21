@@ -196,9 +196,14 @@ Graph* make_graph(char* filename, int* start){
     fclose(fptr);
     return res;
 }
-
+/*
+void problem1(char* filename){
+    Graph* test = 
+}
+*/
 int main(void){
     int StartNode = 0;
+    input_preview("input");
     Graph* test = make_graph("input", &StartNode);
     //Graph_display(test);
     printf("Start Node : %d\n", StartNode);
