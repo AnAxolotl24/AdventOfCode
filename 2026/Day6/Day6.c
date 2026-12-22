@@ -277,8 +277,8 @@ void problem1(char* filename){
         previousNode = currentNode;
         currentNode = nextNode;
         if(graph->NodeList[currentNode]->n_num == 1){
-            //printf("Cornder Node : %d\n", currentNode);
-            //printf("Number of connections : %d\n", graph->NodeList[currentNode]->n_num);
+            printf("Cornder Node : %d\n", currentNode);
+            printf("Number of connections : %d\n", graph->NodeList[currentNode]->n_num);
             ++Line;
             previousNode = currentNode;
             currentNode = graph->NodeList[previousNode]->neighbors[0];
