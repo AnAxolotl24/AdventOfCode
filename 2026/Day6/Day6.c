@@ -219,6 +219,18 @@ size_t count_nodes(Graph* graph){
     return acc;
 }
 
+void graph_array_display(int* arr, int size){
+    if(size == 0){
+        printf("[]\n");
+        return;
+    }
+    printf("[");
+    for(int i = 0; i < size - 1; ++i){
+        printf("%d, ", arr[i]);
+    }
+    printf("%d]\n", arr[size-1]);
+}
+
 int graph_next_node(Graph* graph, int curr, int prev){
     for(int i = 0; i < graph->NodeList[curr]->n_num; ++i){
         int considered = graph->NodeList[curr]->neighbors[i];
@@ -228,14 +240,15 @@ int graph_next_node(Graph* graph, int curr, int prev){
             }
         }
     }
+    fprintf(stderr, "Error : No node found\n");
+    printf("For curr = %d && prev = %d\n", curr, prev);
+    printf("Number of neighbors : %d\n", graph->NodeList[1207]->n_num);
+    graph_array_display(graph->NodeList[curr]->neighbors, 4);
+    exit(EXIT_SUCCESS);
     return 0;
 }
 
 void graph_remove_neighbor(Graph* graph, int target, int removed){
-    if(target == 154){
-        printf("target : 154, removed : %d\n", removed);
-        exit(EXIT_SUCCESS);
-    }
     int done = 0;
     for(int i = 0; i < graph->NodeList[target]->n_num; ++i){
         if(!done){
@@ -251,35 +264,33 @@ void graph_remove_neighbor(Graph* graph, int target, int removed){
     --graph->NodeList[target]->n_num;
 }
 
-void graph_array_display(int* arr, int size){
-    if(size == 0){
-        printf("[]\n");
-        return;
-    }
-    printf("[");
-    for(int i = 0; i < size - 1; ++i){
-        printf("%d, ", arr[i]);
-    }
-    printf("%d]\n", arr[size-1]);
-}
-
 void problem1(char* filename){
     Graph* graph = make_graph(filename);
     int currentNode = find_corner(graph);
     int previousNode = 0;
     int nextNode = 0;
     int Line = 0;
+    //int debug = 0;
     while(Line != ((SIDE_LENGTH/2))){
         nextNode = graph_next_node(graph, currentNode, previousNode);
+        /*
+        if(debug > 50){
+            printf("Done\n");
+            exit(EXIT_SUCCESS);
+        }
+        ++debug;
+        */
+        //printf("Line Node : %d\n", currentNode);
+        //printf("Next Node : %d\n", nextNode);
+        //printf("Number of neighbors : %d\n", graph->NodeList[currentNode]->n_num);
         for(int i = 0; i < graph->NodeList[currentNode]->n_num; ++i){
             graph_remove_neighbor(graph, graph->NodeList[currentNode]->neighbors[i], currentNode);
         }
         previousNode = currentNode;
         currentNode = nextNode;
         if(graph->NodeList[currentNode]->n_num == 1){
-            printf("Cornder Node : %d\n", currentNode);
-            printf("Number of connections : %d\n", graph->NodeList[currentNode]->n_num);
             ++Line;
+            printf("Corner Node %d\n", currentNode);
             previousNode = currentNode;
             currentNode = graph->NodeList[previousNode]->neighbors[0];
             graph_remove_neighbor(graph, currentNode, previousNode);
@@ -295,7 +306,7 @@ void problem1(char* filename){
 
 
 int main(void){
-    input_preview("input");
+    //input_preview("input");
     Graph* test = make_graph("input");
     //printf("Number of neighbors : %d\n", test->NodeList[906]->n_num);
     problem1("input");
