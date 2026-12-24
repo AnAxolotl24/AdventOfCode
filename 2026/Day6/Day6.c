@@ -231,23 +231,6 @@ void graph_array_display(int* arr, int size){
     printf("%d]\n", arr[size-1]);
 }
 
-int graph_next_node(Graph* graph, int curr, int prev){
-    for(int i = 0; i < graph->NodeList[curr]->n_num; ++i){
-        int considered = graph->NodeList[curr]->neighbors[i];
-        if(considered != prev){
-            if(graph->NodeList[considered]->n_num < 4){
-                return considered;
-            }
-        }
-    }
-    fprintf(stderr, "Error : No node found\n");
-    printf("For curr = %d && prev = %d\n", curr, prev);
-    printf("Number of neighbors : %d\n", graph->NodeList[1207]->n_num);
-    graph_array_display(graph->NodeList[curr]->neighbors, 4);
-    exit(EXIT_SUCCESS);
-    return 0;
-}
-
 void graph_remove_neighbor(Graph* graph, int target, int removed){
     int done = 0;
     for(int i = 0; i < graph->NodeList[target]->n_num; ++i){
@@ -260,48 +243,64 @@ void graph_remove_neighbor(Graph* graph, int target, int removed){
             graph->NodeList[target]->neighbors[i-1] = graph->NodeList[target]->neighbors[i];
         }
     }
-    graph->NodeList[target]->neighbors[3] = 0;
-    --graph->NodeList[target]->n_num;
+    if(done){
+        graph->NodeList[target]->neighbors[graph->NodeList[target]->n_num-1] = 0;
+        --graph->NodeList[target]->n_num;
+    }else{
+        fprintf(stderr, "Error node not present in neighbors array\n");
+        printf("target=%d, removed=%d\n", target, removed);
+        printf("target neighbors : ");
+        graph_array_display(graph->NodeList[target]->neighbors, 4);
+        printf("removed neighbors : ");
+        graph_array_display(graph->NodeList[removed]->neighbors, 4);
+        exit(EXIT_SUCCESS);
+    }
+}
+
+int graph_next_node(Graph* graph, int curr, int* prev1, int* prev2){
+    if(*prev1 != 0){
+        graph_remove_neighbor(graph, curr, *prev1);
+    }
+    if(*prev2 != 0){
+        graph_remove_neighbor(graph, curr, *prev2);
+    }
+    *prev1 = graph->NodeList[curr]->neighbors[0];
+    *prev2 = graph->NodeList[curr]->neighbors[1];
+    for(int i = 0; i < 4; ++i){
+        for(int j = 0; j < 4; ++j){
+            if(graph->NodeList[*prev1]->neighbors[i] == graph->NodeList[*prev2]->neighbors[j]){
+                if(graph->NodeList[*prev1]->neighbors[i] != curr){
+                    printf("Node prev1 %d\n", *prev1);
+                    printf("Node prev2 %d\n", *prev2);
+                    printf("Node found : %d\n", graph->NodeList[*prev2]->neighbors[i]);
+                    return graph->NodeList[*prev2]->neighbors[j];
+                }
+            }
+        }
+    }
+    fprintf(stderr, "Error, no common node found\n");
+    exit(EXIT_SUCCESS);
+    return 0;
+}
+
+int array_contains(int* arr, int target, int size){
+    for(int i = 0; i < size; ++i){
+        if(arr[i] == target){
+            return 1;
+        }
+    }
+    return 0;
 }
 
 void problem1(char* filename){
     Graph* graph = make_graph(filename);
     int currentNode = find_corner(graph);
-    int previousNode = 0;
-    int nextNode = 0;
-    int Line = 0;
-    //int debug = 0;
-    while(Line != ((SIDE_LENGTH/2))){
-        nextNode = graph_next_node(graph, currentNode, previousNode);
-        /*
-        if(debug > 50){
-            printf("Done\n");
-            exit(EXIT_SUCCESS);
-        }
-        ++debug;
-        */
-        //printf("Line Node : %d\n", currentNode);
-        //printf("Next Node : %d\n", nextNode);
-        //printf("Number of neighbors : %d\n", graph->NodeList[currentNode]->n_num);
-        for(int i = 0; i < graph->NodeList[currentNode]->n_num; ++i){
-            graph_remove_neighbor(graph, graph->NodeList[currentNode]->neighbors[i], currentNode);
-        }
-        previousNode = currentNode;
-        currentNode = nextNode;
-        if(graph->NodeList[currentNode]->n_num == 1){
-            ++Line;
-            printf("Corner Node %d\n", currentNode);
-            previousNode = currentNode;
-            currentNode = graph->NodeList[previousNode]->neighbors[0];
-            graph_remove_neighbor(graph, currentNode, previousNode);
-        }
+    int prev1 = 0;
+    int prev2 = 0;
+    for(int i = 0; i < SIDE_LENGTH/2; ++i){
+        currentNode = graph_next_node(graph, currentNode, &prev1, &prev2);
     }
-    for(int i = 0; i < (SIDE_LENGTH/2); ++i){
-        nextNode = graph_next_node(graph, currentNode, previousNode);
-        previousNode = currentNode;
-        currentNode = nextNode;
-    }
-    printf("Solution : %d", currentNode);
+    printf("problem solution : %d\n", currentNode);
 }
 
 
