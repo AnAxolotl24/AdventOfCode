@@ -301,14 +301,12 @@ void problem1(char* filename){
         currentNode = graph_next_node(graph, currentNode, &prev1, &prev2);
     }
     printf("problem solution : %d\n", currentNode);
+    Graph_pointer_free(graph);
 }
 
 
 int main(void){
     //input_preview("input");
-    Graph* test = make_graph("input");
-    //printf("Number of neighbors : %d\n", test->NodeList[906]->n_num);
     problem1("input");
-    Graph_pointer_free(test);
     return 0;
 }
