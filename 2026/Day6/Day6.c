@@ -304,9 +304,15 @@ void problem1(char* filename){
     Graph_pointer_free(graph);
 }
 
+void problem2(char* filename){
+    Graph* graph = make_graph(filename);
+
+
+    Graph_pointer_free(graph);
+}
+
 
 int main(void){
-    //input_preview("input");
     problem1("input");
     return 0;
 }
