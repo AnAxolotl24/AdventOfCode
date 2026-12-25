@@ -306,7 +306,7 @@ void problem1(char* filename){
 
 void problem2(char* filename){
     Graph* graph = make_graph(filename);
-
+    int cornernode = find_corner(graph);
 
     Graph_pointer_free(graph);
 }
