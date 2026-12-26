@@ -305,6 +305,7 @@ void problem1(char* filename){
 }
 
 void problem2(char* filename){
+    //Fake commit tbh it's christmas
     Graph* graph = make_graph(filename);
     int cornernode = find_corner(graph);
 
